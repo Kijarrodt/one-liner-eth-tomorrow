@@ -1,37 +1,24 @@
 #!/usr/bin/env python3
-"""One sharp ETH price call for tomorrow: direction, catalyst, and an exact invalidation level.
-
-The line is fixed in the source: every run writes the same text to
-/output/entry.txt and prints it. No clock, no randomness, no network.
-Gate: UTF-8 text, 1 to 240 characters, not only whitespace.
-"""
+"""One-liner: the sharpest ETH price call for tomorrow."""
 
 import os
 
-ENTRY = "ETH closes tomorrow near $1,380. Three straight down closes, sellers defending $1,440, and negative funding keep the tape heavy, so the slide continues. Wrong if ETH reclaims $1,470."
+def entry_text() -> str:
+    """Return the one-line ETH price call, exactly as submitted."""
+    return "ETH closes tomorrow near $1,380. Three straight down closes, sellers defending $1,440, and negative funding keep the tape heavy, so the slide continues. Wrong if ETH reclaims $1,470."
 
 
-def check_line(line):
-    """Refuse to ship anything the scorer would throw out at the gate."""
-    stripped = line.strip()
-    if not stripped:
-        raise ValueError("the entry line came out empty")
-    if "\n" in stripped or "\r" in stripped:
-        raise ValueError("the entry must stay on one line")
-    if len(stripped) > 240:
-        raise ValueError("the entry is over the 240-character gate")
+OUTPUT = "/output/entry.txt"
 
 
-def main():
-    out_dir = os.environ.get("OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    check_line(ENTRY)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(ENTRY + "\n")
-    # The grader collects outputs as another user, so the file must stay readable.
-    os.chmod(path, 0o644)
-    print(ENTRY)
+def main() -> None:
+    entry = entry_text()
+    if len(entry) != 182:
+        raise ValueError(f"entry must be 182 chars, got {len(entry)}")
+    os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
+    with open(OUTPUT, "w", encoding="utf-8") as f:
+        f.write(entry)
+    os.chmod(OUTPUT, 0o644)
 
 
 if __name__ == "__main__":
